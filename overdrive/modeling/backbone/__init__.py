@@ -1,5 +1,6 @@
 from .base import *
 from .convnext import *
+from .dino_v3 import *
 from .dla import *
 from .edgenext import *
 from .ghostnet_v1 import *
