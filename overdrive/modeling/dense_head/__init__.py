@@ -2,6 +2,7 @@ from .autoassign_head import *
 from .base import *
 from .conditional_detr_head import *
 from .dab_detr_head import *
+from .deformable_detr_head import *
 from .detr_head import *
 from .fcos_head import *
 from .gfl_head import *
