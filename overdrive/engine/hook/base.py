@@ -1,9 +1,16 @@
+from typing import TYPE_CHECKING
+
 from .priority import HookPriority
+
+if TYPE_CHECKING:
+    from overdrive.engine.trainer import Trainer
 
 __all__ = ["Hook"]
 
 
 class Hook:
+    trainer: "Trainer | None" = None
+
     def __init__(self, priority: HookPriority, name: str | None):
         self.priority = priority
         self.name = name if name else type(self).__name__
