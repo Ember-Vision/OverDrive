@@ -1,3 +1,4 @@
+from .atss_head import *
 from .autoassign_head import *
 from .base import *
 from .conditional_detr_head import *
