@@ -1,0 +1,55 @@
+train_epoch = dict(
+    output_dir="./output",
+    init_checkpoint="",
+    backend="native",
+    mode="epoch",
+    max_epoch=12,
+    gradient_accumulation_steps=1,
+    amp=dict(enable=False),
+    ddp=dict(
+        broadcast_buffers=False,
+        find_unused_parameters=False,
+        fp16_compression=False,
+    ),
+    checkpointer=dict(
+        period="${..eval_period}",
+        max_to_keep=1,
+    ),
+    best_checkpointer=dict(
+        eval_period="${..eval_period}",
+        val_metric="bbox/AP",
+    ),
+    eval_period=1,
+    log_period=10,
+    device="cuda",
+    ema=None,
+    custom_hooks=[],
+)
+
+train_iteration = dict(
+    output_dir="./output",
+    init_checkpoint="",
+    backend="native",
+    mode="iteration",
+    max_iter=90000,
+    gradient_accumulation_steps=1,
+    amp=dict(enable=False),
+    ddp=dict(
+        broadcast_buffers=False,
+        find_unused_parameters=False,
+        fp16_compression=False,
+    ),
+    checkpointer=dict(
+        period="${..eval_period}",
+        max_to_keep=1,
+    ),
+    best_checkpointer=dict(
+        eval_period="${..eval_period}",
+        val_metric="bbox/AP",
+    ),
+    eval_period=5000,
+    log_period=10,
+    device="cuda",
+    ema=None,
+    custom_hooks=[],
+)
