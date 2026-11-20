@@ -1,5 +1,6 @@
 from .base_detector import *
 from .base_segmentor import *
+from .cascade_rcnn import *
 from .faster_rcnn import *
 from .keypoint_rcnn import *
 from .mask_rcnn import *
