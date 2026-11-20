@@ -15,6 +15,7 @@ from .gfl import *
 from .keypoint_rcnn import *
 from .mask_rcnn import *
 from .one_stage_detector import *
+from .panoptic_fpn import *
 from .retinanet import *
 from .two_stage_detector import *
 from .upernet import *
