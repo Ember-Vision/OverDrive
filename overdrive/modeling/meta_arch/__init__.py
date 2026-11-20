@@ -1,3 +1,4 @@
+from .atss import *
 from .autoassign import *
 from .base_detector import *
 from .base_segmentor import *
