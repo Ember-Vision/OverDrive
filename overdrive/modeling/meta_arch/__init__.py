@@ -4,6 +4,7 @@ from .base_segmentor import *
 from .cascade_mask_rcnn import *
 from .cascade_rcnn import *
 from .faster_rcnn import *
+from .gfl import *
 from .keypoint_rcnn import *
 from .mask_rcnn import *
 from .one_stage_detector import *
