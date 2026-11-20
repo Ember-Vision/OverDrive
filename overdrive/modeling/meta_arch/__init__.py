@@ -3,6 +3,7 @@ from .base_detector import *
 from .base_segmentor import *
 from .cascade_mask_rcnn import *
 from .cascade_rcnn import *
+from .conditional_detr import *
 from .deeplabv3 import *
 from .deeplabv3plus import *
 from .detr import *
