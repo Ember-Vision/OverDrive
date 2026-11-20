@@ -5,6 +5,7 @@ from .cascade_mask_rcnn import *
 from .cascade_rcnn import *
 from .deeplabv3 import *
 from .deeplabv3plus import *
+from .detr import *
 from .faster_rcnn import *
 from .fcos import *
 from .gfl import *
