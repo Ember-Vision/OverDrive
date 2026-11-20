@@ -1,3 +1,4 @@
+from .autoassign import *
 from .base_detector import *
 from .base_segmentor import *
 from .cascade_mask_rcnn import *
