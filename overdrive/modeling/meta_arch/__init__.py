@@ -11,3 +11,4 @@ from .mask_rcnn import *
 from .one_stage_detector import *
 from .retinanet import *
 from .two_stage_detector import *
+from .upernet import *
