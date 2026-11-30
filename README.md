@@ -120,6 +120,7 @@ Browse [configs/](configs) for experiment configurations and the corresponding p
           <li><a href="configs/COCO-Detection/conditional_detr">Conditional DETR</a></li>
           <li><a href="configs/COCO-Detection/dab_detr">DAB-DETR</a></li>
           <li><a href="configs/COCO-Detection/deformable_detr">Deformable DETR</a></li>
+          <li><a href="projects/DN-DETR">DN-DETR</a></li>
         </ul>
       </td>
       <td valign="top">
