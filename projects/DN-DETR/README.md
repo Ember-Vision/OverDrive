@@ -6,6 +6,16 @@ English | [简体中文](README_zh.md)
 
 DN-DETR speeds up DETR training by teaching the decoder to reconstruct ground-truth labels and boxes from noisy queries.
 
+## What's New
+
+### v1.0.0
+
+Initial release of the DN-DETR object detection project built on OverDrive.
+
+- Implement denoising query generation, transformer encoding and decoding, matching and denoising losses, and iterative box refinement.
+- Provide a ResNet-50 DN-DETR model and a 50-epoch COCO detection configuration.
+- Include multi-scale COCO data augmentation, optimizer and training configurations, model zoo APIs, and a distributed training entrypoint.
+
 ## Installation
 
 First install OverDrive 1.0.0 or later, including its compiled extension, in the Python environment you will use for DN-DETR. Follow the [OverDrive installation guide](../../docs/en/get_started.md#installation).

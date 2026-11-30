@@ -6,6 +6,16 @@
 
 DN-DETR 训练解码器从带噪查询中恢复真实类别标签和边界框，从而加快 DETR 的训练收敛。
 
+## 最新动态
+
+### v1.0.0
+
+基于 OverDrive 的 DN-DETR 目标检测项目首次发布。
+
+- 实现去噪查询生成、Transformer 编码与解码、匹配与去噪损失，以及边界框的迭代细化。
+- 提供基于 ResNet-50 的 DN-DETR 模型及 50 epoch 的 COCO 目标检测配置。
+- 提供 COCO 多尺度数据增强、优化器与训练配置、模型库 API 和分布式训练入口。
+
 ## 安装
 
 先在准备用于 DN-DETR 的 Python 环境中安装 OverDrive 1.0.0 或更新版本，并构建其扩展。具体步骤见 [OverDrive 安装指南](../../docs/zh/get_started.md#安装)。
