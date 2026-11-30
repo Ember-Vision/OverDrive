@@ -1,0 +1,33 @@
+train = dict(
+    backend="native",
+    mode="epoch",
+    max_epoch=50,
+    gradient_accumulation_steps=1,
+    gradient_clipping=dict(
+        enable=True,
+        type="norm",
+        norm=2,
+        value=0.1,
+    ),
+    amp=dict(enable=False),
+    ddp=dict(
+        broadcast_buffers=False,
+        find_unused_parameters=False,
+        fp16_compression=False,
+    ),
+    checkpointer=dict(
+        period=1,
+        max_to_keep=1,
+    ),
+    best_checkpointer=dict(
+        eval_period="${..eval_period}",
+        val_metric="bbox/AP",
+        mode="max",
+    ),
+    eval_period=1,
+    log_period=10,
+    device="cuda",
+    custom_hooks=[],
+    output_dir="./output/dn_detr_resnet50_50e_coco_detection",
+    init_checkpoint="torchvision://ImageNet/ResNet-50",
+)
