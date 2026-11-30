@@ -9,6 +9,7 @@
 [安装](#安装) |
 [快速开始](#快速开始) |
 [模型库](#模型库) |
+[最新动态](#最新动态) |
 [常见问题](#常见问题) |
 [问题反馈](https://github.com/Ember-Vision/OverDrive/issues)
 
@@ -43,6 +44,12 @@ OverDrive 要求 **PyTorch 2.6+**，请使用 **Python 3.10+** 和与 PyTorch �
   通过[知识蒸馏](docs/zh/distillation.md)让学生向冻结教师学习，使用可配置的 Recorder 与有向损失边。
 
 </details>
+
+## 最新动态
+
+- **v1.0.0**：首个版本，覆盖目标检测、实例分割、关键点检测、语义分割和全景分割，提供模块化模型、LazyConfig、知识蒸馏，以及训练、评估和推理工具。
+
+详细内容见[完整更新日志](docs/zh/changelog.md)。
 
 ## 安装
 

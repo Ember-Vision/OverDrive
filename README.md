@@ -9,6 +9,7 @@
 [Installation](#installation) |
 [Getting Started](#getting-started) |
 [Model Zoo](#model-zoo) |
+[What's New](#whats-new) |
 [FAQ](#faq) |
 [Reporting Issues](https://github.com/Ember-Vision/OverDrive/issues)
 
@@ -42,6 +43,12 @@ OverDrive requires **PyTorch 2.6+**. Use **Python 3.10+** and a compatible Torch
   Train a student with a frozen teacher through [knowledge distillation](docs/en/distillation.md) using configurable recorders and directed loss edges.
 
 </details>
+
+## What's New
+
+- **v1.0.0**: Initial release covering object detection, instance segmentation, keypoint detection, semantic segmentation, and panoptic segmentation, with modular models, LazyConfig, knowledge distillation, and tools for training, evaluation, and inference.
+
+See the [full changelog](docs/en/changelog.md) for details.
 
 ## Installation
 
