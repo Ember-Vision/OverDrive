@@ -1,8 +1,48 @@
 # ViTDet
 
+English | [简体中文](README_zh.md)
+
 > [Exploring Plain Vision Transformer Backbones for Object Detection](https://arxiv.org/abs/2203.16527)
 
 ViTDet adapts a plain Vision Transformer for object detection by building a feature pyramid from its single-scale output.
+
+## Installation
+
+First install OverDrive 1.0.0 or later, including its compiled extension, in the Python environment you will use for ViTDet. Follow the [OverDrive installation guide](../../docs/en/get_started.md#installation).
+
+Then enter the ViTDet project directory and install ViTDet in editable mode in the same environment.
+
+```bash
+cd projects/ViTDet
+python -m pip install -e . --no-build-isolation
+```
+
+## Getting Started
+
+Run the commands below from the ViTDet project directory. The configurations use the COCO 2017 training and validation splits. The default dataset location is `datasets/coco` in the project directory. For an external dataset root, run `export OVERDRIVE_DATASETS=/path/to/datasets` before launching Python. See the [COCO 2017 dataset layout](../../docs/en/get_started.md#coco-2017).
+
+### Training
+
+To train Faster R-CNN with a ViT-Base backbone on eight GPUs, run:
+
+```bash
+python tools/train_net.py \
+  --config-file configs/COCO-Detection/faster_rcnn/faster_rcnn_vitdet_base_100e.py \
+  --num-gpus 8
+```
+
+To resume training, append `--resume` to the training command and use the same output directory.
+
+### Evaluation
+
+Evaluate the final training checkpoint on the COCO 2017 validation split.
+
+```bash
+python tools/train_net.py \
+  --config-file configs/COCO-Detection/faster_rcnn/faster_rcnn_vitdet_base_100e.py \
+  --num-gpus 1 --eval-only \
+  train.init_checkpoint=./output/faster_rcnn_vitdet_base_100e_coco_detection/model_final.pth
+```
 
 ## Model Zoo
 
