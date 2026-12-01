@@ -1,5 +1,6 @@
 from .base import *
 from .convnext import *
+from .cspnext import *
 from .dino_v3 import *
 from .dla import *
 from .edgenext import *
