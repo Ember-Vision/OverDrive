@@ -6,6 +6,16 @@ English | [简体中文](README_zh.md)
 
 ViTDet adapts a plain Vision Transformer for object detection by building a feature pyramid from its single-scale output.
 
+## What's New
+
+### v1.0.0
+
+Initial release of the ViTDet object detection and instance segmentation project built on OverDrive.
+
+- Implement a plain ViT backbone with window and global attention, absolute and relative positional embeddings, activation checkpointing, and backbone freezing.
+- Provide Faster R-CNN, Cascade R-CNN, Mask R-CNN, and Cascade Mask R-CNN configurations with ViT-Base, ViT-Large, and ViT-Huge backbones.
+- Include COCO data augmentation, layer-wise learning rate decay, 100-epoch and 75-epoch training schedules, model zoo APIs, package setup, and a distributed training entrypoint.
+
 ## Installation
 
 First install OverDrive 1.0.0 or later, including its compiled extension, in the Python environment you will use for ViTDet. Follow the [OverDrive installation guide](../../docs/en/get_started.md#installation).
