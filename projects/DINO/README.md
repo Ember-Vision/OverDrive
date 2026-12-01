@@ -6,6 +6,16 @@ English | [简体中文](README_zh.md)
 
 DINO extends DETR with contrastive denoising, mixed query selection for anchor initialization, and Look Forward Twice for box refinement.
 
+## What's New
+
+### v1.0.0
+
+Initial release of the DINO object detection project built on OverDrive.
+
+- Implement DINO with contrastive denoising queries, mixed query selection, multi-scale deformable attention, and Look Forward Twice box refinement.
+- Provide a ResNet-50 DINO model with 1x and 3x COCO detection configurations.
+- Include multi-scale COCO data augmentation, optimizer and training configurations, model zoo APIs, and a distributed training entrypoint.
+
 ## Installation
 
 First install OverDrive 1.0.0 or later, including its compiled extension, in the Python environment you will use for DINO. Follow the [OverDrive installation guide](../../docs/en/get_started.md#installation).

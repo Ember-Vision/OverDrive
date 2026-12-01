@@ -6,6 +6,16 @@
 
 DINO 通过对比式去噪、用于初始化锚框的混合查询选择，以及用于细化边界框的 Look Forward Twice 扩展了 DETR。
 
+## 最新动态
+
+### v1.0.0
+
+基于 OverDrive 的 DINO 目标检测项目首次发布。
+
+- 实现对比式去噪查询、混合查询选择、多尺度可变形注意力，以及 Look Forward Twice 边界框细化。
+- 提供基于 ResNet-50 的 DINO 模型及 `1x` 和 `3x` COCO 目标检测配置。
+- 提供 COCO 多尺度数据增强、优化器与训练配置、模型库 API 和分布式训练入口。
+
 ## 安装
 
 先在准备用于 DINO 的 Python 环境中安装 OverDrive 1.0.0 或更新版本，并构建其扩展。具体步骤见 [OverDrive 安装指南](../../docs/zh/get_started.md#安装)。
