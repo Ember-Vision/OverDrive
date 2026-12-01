@@ -1,0 +1,35 @@
+train = dict(
+    output_dir="./output",
+    init_checkpoint="",
+    backend="native",
+    mode="epoch",
+    max_epoch=300,
+    gradient_accumulation_steps=1,
+    gradient_clipping=dict(enable=False),
+    amp=dict(enable=False),
+    ddp=dict(
+        broadcast_buffers=False,
+        find_unused_parameters=False,
+        fp16_compression=False,
+    ),
+    checkpointer=dict(
+        period="${..eval_period}",
+        max_to_keep=1,
+    ),
+    best_checkpointer=dict(
+        eval_period="${..eval_period}",
+        val_metric="bbox/AP",
+    ),
+    eval_period=1,
+    log_period=10,
+    device="cuda",
+    cudnn_benchmark=True,
+    ema=dict(
+        decay=0.9998,
+        tau=2000.0,
+        update_period=1,
+        use_lerp=True,
+        include_buffer=True,
+    ),
+    custom_hooks=[],
+)
