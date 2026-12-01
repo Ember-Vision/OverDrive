@@ -28,6 +28,7 @@ from .transform import VerticalFlipTransform
 __all__ = [
     "AlwaysApply",
     "FixedSizeCrop",
+    "LetterBox",
     "Mosaic",
     "OneOf",
     "RandomApply",
@@ -870,3 +871,52 @@ class Mosaic(Augmentation):
             )
         else:
             return NoOpTransform()
+
+
+class LetterBox(Augmentation):
+    """
+    Resize with aspect ratio preserved and center-pad to stride multiples.
+
+    ``shape`` bounds the resized image before padding. Only the minimum
+    padding needed to align each edge to ``size_divisibility`` is added,
+    rather than filling the entire target shape. Odd padding puts the extra
+    pixel on the bottom or right.
+    """
+
+    def __init__(
+        self,
+        shape: int | tuple[int, int] = (640, 640),
+        size_divisibility: int = 32,
+        pad_value: int = 114,
+        interp: str = "bilinear",
+    ):
+        """
+        Args:
+            shape: Resize bounds as (height, width), or one value for both.
+            size_divisibility: Positive divisor of the padded height and width.
+            pad_value: Image padding value.
+            interp: Image interpolation method.
+        """
+        super().__init__()
+
+        self.shape = (shape, shape) if isinstance(shape, int) else tuple(shape)
+
+        if len(self.shape) != 2 or min(self.shape) <= 0:
+            raise ValueError(f"shape must contain two positive dimensions, got {self.shape}.")
+
+        self.size_divisibility = size_divisibility
+        self.pad_value = pad_value
+        self.interp = interp
+
+    def get_transform(self, image: np.ndarray) -> TransformList:
+        h, w = image.shape[:2]
+        target_h, target_w = self.shape
+        scale = min(target_h / h, target_w / w)
+        new_h, new_w = max(1, int(round(h * scale))), max(1, int(round(w * scale)))
+        pad_h = (-new_h) % self.size_divisibility
+        pad_w = (-new_w) % self.size_divisibility
+        top, left = pad_h // 2, pad_w // 2
+
+        resize = ResizeTransform(w, h, new_w, new_h, self.interp)
+        pad = PadTransform(left, top, pad_w - left, pad_h - top, origin_w=new_w, origin_h=new_h, pad_value=self.pad_value)
+        return TransformList([resize, pad])
