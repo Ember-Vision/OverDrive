@@ -1204,3 +1204,45 @@ class MosaicTransform(Transform):
         for i, patch in enumerate(self._fields(segmentation, "sem_seg")):
             self._paste(canvas, self._resize_segmentation(patch, i), i)
         return canvas
+
+
+class MixupTransform(Transform):
+    """
+    Blend equal-sized images and concatenate instances, current sample first.
+
+    ``mix_result`` uses AugInput field names. The auxiliary sample is copied so
+    fields can be replayed independently without changing the cached sample.
+    Bitmaps and polygon masks are retained as separate instances; keypoint
+    coordinates and visibility are unchanged. Semantic segmentation and
+    inversion are unsupported.
+    """
+
+    def __init__(self, mix_result: dict, ratio: float):
+        super().__init__()
+
+        self.mix_result = copy.deepcopy(mix_result)
+        self.ratio = ratio
+
+    def apply_image(self, image: np.ndarray) -> np.ndarray:
+        retrieve_image = self.mix_result["image"]
+        if image.shape != retrieve_image.shape:
+            raise ValueError(f"Images must have the same shape, got {image.shape} and {retrieve_image.shape}.")
+        return (image * self.ratio + retrieve_image * (1 - self.ratio)).astype(np.uint8)
+
+    def apply_coords(self, coords: np.ndarray) -> np.ndarray:
+        return coords
+
+    def apply_boxes(self, boxes: np.ndarray) -> np.ndarray:
+        return np.concatenate((boxes, self.mix_result["boxes"]), axis=0)
+
+    def apply_masks(self, masks: list[np.ndarray | list[np.ndarray]]) -> list[np.ndarray | list[np.ndarray]]:
+        return copy.deepcopy(masks + self.mix_result["masks"])
+
+    def apply_keypoints(self, keypoints: np.ndarray) -> np.ndarray:
+        return np.concatenate((keypoints, self.mix_result["keypoints"]), axis=0)
+
+    def apply_labels(self, labels: list[int]) -> list[int]:
+        return labels + self.mix_result["labels"]
+
+    def apply_segmentation(self, segmentation: np.ndarray) -> np.ndarray:
+        raise NotImplementedError("MixupTransform does not support semantic segmentation.")

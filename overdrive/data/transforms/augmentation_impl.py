@@ -15,6 +15,7 @@ from .transform import CropTransform
 from .transform import HorizontalFlipTransform
 from .transform import HueTransform
 from .transform import MedianBlurTransform
+from .transform import MixupTransform
 from .transform import MosaicTransform
 from .transform import NoOpTransform
 from .transform import PadTransform
@@ -29,6 +30,7 @@ __all__ = [
     "AlwaysApply",
     "FixedSizeCrop",
     "LetterBox",
+    "Mixup",
     "Mosaic",
     "OneOf",
     "RandomApply",
@@ -920,3 +922,42 @@ class LetterBox(Augmentation):
         resize = ResizeTransform(w, h, new_w, new_h, self.interp)
         pad = PadTransform(left, top, pad_w - left, pad_h - top, origin_w=new_w, origin_h=new_h, pad_value=self.pad_value)
         return TransformList([resize, pad])
+
+
+class Mixup(Augmentation):
+    """
+    MixUp using one historical sample from a worker-local cache.
+
+    Each call caches a deep copy before testing ``prob``. The first call is a
+    no-op; subsequent calls can mix with one historical entry. Samples must
+    have equal image shapes and matching annotation fields. Random eviction
+    excludes the current sample; ``random_pop=False`` selects FIFO eviction.
+    """
+
+    def __init__(self, alpha: float = 32.0, beta: float = 32.0, prob: float = 1.0, max_cached_images: int = 20, random_pop: bool = True):
+        super().__init__()
+
+        if max_cached_images < 2:
+            raise ValueError(f"max_cached_images must be at least 2, got {max_cached_images}.")
+
+        self.alpha = alpha
+        self.beta = beta
+        self.prob = prob
+        self.max_cached_images = max_cached_images
+        self.random_pop = random_pop
+        self.cached = []
+
+    def get_transform(self, image, boxes=None, masks=None, keypoints=None, labels=None) -> Transform:
+        self.cached.append(copy.deepcopy(dict(image=image, boxes=boxes, masks=masks, keypoints=keypoints, labels=labels)))
+        if len(self.cached) > self.max_cached_images:
+            index = np.random.randint(len(self.cached) - 1) if self.random_pop else 0
+            self.cached.pop(index)
+
+        if len(self.cached) < 2:
+            return NoOpTransform()
+
+        if self.force_apply or self._rand_range() < self.prob:
+            index = np.random.randint(len(self.cached) - 1)
+            ratio = np.random.beta(self.alpha, self.beta)
+            return MixupTransform(self.cached[index], ratio)
+        return NoOpTransform()
