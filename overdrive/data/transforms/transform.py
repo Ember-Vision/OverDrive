@@ -1,3 +1,4 @@
+import copy
 import inspect
 import pprint
 from abc import ABC
@@ -18,6 +19,7 @@ __all__ = [
     "HorizontalFlipTransform",
     "HueTransform",
     "MedianBlurTransform",
+    "MosaicTransform",
     "NoOpTransform",
     "PadTransform",
     "ResizeTransform",
@@ -1020,3 +1022,185 @@ class HueTransform(Transform):
 
     def inverse(self) -> Transform:
         return NoOpTransform()
+
+
+class MosaicTransform(Transform):
+    """
+    Deterministic four-image Mosaic using quadrant placement.
+
+    Args:
+        image_shape: Current image (height, width).
+        mix_results: Three loaded sample dicts, using AugInput field names.
+            They occupy the top-right, bottom-left and bottom-right quadrants.
+        center_position: Fixed intersection (x, y) in output coordinates.
+        img_scale: Final output (width, height), including odd dimensions.
+        bbox_clip_border: Clip boxes and hide outside keypoints. If False,
+            filter all instance fields by box intersection with the canvas.
+        pad_val: Image padding value.
+        seg_pad_val: Semantic padding value; instance masks always use 0.
+        boxes: Current image's original XYXY boxes, used to fix the filtering
+            indices at construction. Without boxes, no instances are filtered.
+
+    Auxiliary samples are copied. The apply methods can be replayed in any
+    order on the original sample's fields. ``apply_coords`` and
+    ``apply_polygons`` operate on the current image alone; instance methods
+    merge all four samples. Inversion is not supported.
+    """
+
+    def __init__(
+        self,
+        image_shape: tuple[int, int],
+        mix_results: list[dict],
+        center_position: tuple[int, int],
+        img_scale: tuple[int, int] = (640, 640),
+        bbox_clip_border: bool = True,
+        pad_val: float = 114.0,
+        seg_pad_val: int = 255,
+        boxes: np.ndarray | None = None,
+    ):
+        super().__init__()
+
+        self.image_shape = image_shape
+        self.mix_results = copy.deepcopy(mix_results)
+        self.center_position = center_position
+        self.img_scale = img_scale
+        self.bbox_clip_border = bbox_clip_border
+        self.pad_val = pad_val
+        self.seg_pad_val = seg_pad_val
+        self.boxes = None if boxes is None else boxes.copy()
+        self.image_shapes = [image_shape] + [sample["image"].shape[:2] for sample in self.mix_results]
+        self.scale_ratios = []
+        self.resized_shapes = []
+        self.paste_coords = []
+        self.crop_coords = []
+        self.offsets = []
+        width, height = img_scale
+
+        for i, loc in enumerate(("top_left", "top_right", "bottom_left", "bottom_right")):
+            h, w = self.image_shapes[i]
+            scale = min(height / (2 * h), width / (2 * w))
+            new_w, new_h = int(w * scale), int(h * scale)
+            paste, crop = self._mosaic_combine(loc, (new_w, new_h))
+            self.scale_ratios.append(scale)
+            self.resized_shapes.append((new_h, new_w))
+            self.paste_coords.append(paste)
+            self.crop_coords.append(crop)
+            self.offsets.append((paste[0] - crop[0], paste[1] - crop[1]))
+
+        self._keep_indices = None
+        if not bbox_clip_border and boxes is not None:
+            merged = self._merge_boxes(self.boxes)
+            inside = (merged[:, 0] < width) & (merged[:, 1] < height) & (merged[:, 2] > 0) & (merged[:, 3] > 0)
+            self._keep_indices = np.flatnonzero(inside)
+
+    def _mosaic_combine(self, loc, img_shape):
+        if loc not in ("top_left", "top_right", "bottom_left", "bottom_right"):
+            raise ValueError(f"Unknown mosaic location {loc!r}.")
+
+        cx, cy = self.center_position
+        w, h = img_shape
+        width, height = self.img_scale
+        if loc == "top_left":
+            x1, y1, x2, y2 = max(cx - w, 0), max(cy - h, 0), cx, cy
+            crop = (w - (x2 - x1), h - (y2 - y1), w, h)
+        elif loc == "top_right":
+            x1, y1, x2, y2 = cx, max(cy - h, 0), min(cx + w, width), cy
+            crop = (0, h - (y2 - y1), min(w, x2 - x1), h)
+        elif loc == "bottom_left":
+            x1, y1, x2, y2 = max(cx - w, 0), cy, cx, min(cy + h, height)
+            crop = (w - (x2 - x1), 0, w, min(y2 - y1, h))
+        else:
+            x1, y1, x2, y2 = cx, cy, min(cx + w, width), min(cy + h, height)
+            crop = (0, 0, min(w, x2 - x1), min(h, y2 - y1))
+        return (x1, y1, x2, y2), crop
+
+    def _fields(self, value, name):
+        return [value] + [sample[name] for sample in self.mix_results]
+
+    def _filter_instances(self, values):
+        if self._keep_indices is None:
+            return values
+
+        if isinstance(values, np.ndarray):
+            return values[self._keep_indices]
+
+        return [values[i] for i in self._keep_indices]
+
+    def _paste(self, canvas, patch, index):
+        x1, y1, x2, y2 = self.paste_coords[index]
+        cx1, cy1, cx2, cy2 = self.crop_coords[index]
+        canvas[y1:y2, x1:x2] = patch[cy1:cy2, cx1:cx2]
+
+    def _resize_segmentation(self, segmentation, index):
+        # Nearest-neighbor indexing preserves mask dtypes, including bool/int64.
+        h, w = self.image_shapes[index]
+        new_h, new_w = self.resized_shapes[index]
+        ys = (np.arange(new_h) * (h / new_h)).astype(np.intp)
+        xs = (np.arange(new_w) * (w / new_w)).astype(np.intp)
+        return segmentation[ys[:, None], xs]
+
+    def apply_image(self, image: np.ndarray) -> np.ndarray:
+        width, height = self.img_scale
+        canvas = np.full((height, width, *image.shape[2:]), self.pad_val, dtype=image.dtype)
+        for i, patch in enumerate(self._fields(image, "image")):
+            h, w = self.resized_shapes[i]
+            resized = cv2.resize(patch, (w, h), interpolation=cv2.INTER_LINEAR).reshape(h, w, *patch.shape[2:])
+            self._paste(canvas, resized, i)
+        return canvas
+
+    def apply_coords(self, coords: np.ndarray) -> np.ndarray:
+        return coords * self.scale_ratios[0] + self.offsets[0]
+
+    def _merge_boxes(self, boxes):
+        return np.concatenate([patch * self.scale_ratios[i] + np.tile(self.offsets[i], 2) for i, patch in enumerate(self._fields(boxes, "boxes"))])
+
+    def apply_boxes(self, boxes: np.ndarray) -> np.ndarray:
+        merged = self._merge_boxes(boxes)
+        if self.bbox_clip_border:
+            merged[:, 0::2] = np.clip(merged[:, 0::2], 0, self.img_scale[0])
+            merged[:, 1::2] = np.clip(merged[:, 1::2], 0, self.img_scale[1])
+        return self._filter_instances(merged)
+
+    def _transform_polygons(self, polygons, index):
+        h, w = self.image_shapes[index]
+        new_h, new_w = self.resized_shapes[index]
+        return [np.clip(p * (new_w / w, new_h / h) + self.offsets[index], (0, 0), self.img_scale) for p in polygons]
+
+    def apply_polygons(self, polygons: list[np.ndarray]) -> list[np.ndarray]:
+        return self._transform_polygons(polygons, 0)
+
+    def apply_masks(self, masks: list[np.ndarray | list[np.ndarray]]) -> list[np.ndarray | list[np.ndarray]]:
+        width, height = self.img_scale
+        merged = []
+        for i, patch in enumerate(self._fields(masks, "masks")):
+            for mask in patch:
+                if isinstance(mask, np.ndarray):
+                    canvas = np.zeros((height, width), dtype=mask.dtype)
+                    self._paste(canvas, self._resize_segmentation(mask, i), i)
+                    merged.append(canvas)
+                else:
+                    merged.append(self._transform_polygons(mask, i))
+        return self._filter_instances(merged)
+
+    def apply_keypoints(self, keypoints: np.ndarray) -> np.ndarray:
+        merged = []
+        for i, patch in enumerate(self._fields(keypoints, "keypoints")):
+            patch = patch.astype("float64")
+            patch[..., :2] = patch[..., :2] * self.scale_ratios[i] + self.offsets[i]
+            merged.append(patch)
+        merged = np.concatenate(merged)
+        if self.bbox_clip_border:
+            outside = ((merged[..., :2] < (0, 0)) | (merged[..., :2] > self.img_scale)).any(axis=-1)
+            merged[..., 2][outside] = 0
+        merged[merged[..., 2] == 0] = 0
+        return self._filter_instances(merged)
+
+    def apply_labels(self, labels: list[int]) -> list[int]:
+        return self._filter_instances([label for patch in self._fields(labels, "labels") for label in patch])
+
+    def apply_segmentation(self, segmentation: np.ndarray) -> np.ndarray:
+        width, height = self.img_scale
+        canvas = np.full((height, width, *segmentation.shape[2:]), self.seg_pad_val, dtype=segmentation.dtype)
+        for i, patch in enumerate(self._fields(segmentation, "sem_seg")):
+            self._paste(canvas, self._resize_segmentation(patch, i), i)
+        return canvas
