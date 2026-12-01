@@ -6,6 +6,16 @@
 
 ViTDet 从标准视觉 Transformer 的单尺度输出构建特征金字塔，使其可用于目标检测。
 
+## 最新动态
+
+### v1.0.0
+
+基于 OverDrive 的 ViTDet 目标检测与实例分割项目首次发布。
+
+- 实现标准 ViT 骨干网络，支持窗口注意力和全局注意力、绝对和相对位置嵌入、激活检查点以及骨干网络冻结。
+- 提供 Faster R-CNN、Cascade R-CNN、Mask R-CNN 和 Cascade Mask R-CNN 配置，支持 ViT-Base、ViT-Large 和 ViT-Huge 骨干网络。
+- 提供 COCO 数据增强、逐层学习率衰减、100 epoch 和 75 epoch 的训练计划，以及模型库 API、安装配置和分布式训练入口。
+
 ## 安装
 
 先在准备用于 ViTDet 的 Python 环境中安装 OverDrive 1.0.0 或更新版本，并构建其扩展。具体步骤见 [OverDrive 安装指南](../../docs/zh/get_started.md#安装)。
