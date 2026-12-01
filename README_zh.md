@@ -123,12 +123,14 @@ python -m pip install -e . --no-build-isolation
           <li><a href="configs/COCO-Detection/deformable_detr">Deformable DETR</a></li>
           <li><a href="projects/DN-DETR">DN-DETR</a></li>
           <li><a href="projects/DINO">DINO</a></li>
+          <li><a href="projects/ViTDet">ViTDet</a></li>
         </ul>
       </td>
       <td valign="top">
         <ul>
           <li><a href="configs/COCO-InstanceSegmentation/mask_rcnn">Mask R-CNN</a></li>
           <li><a href="configs/COCO-InstanceSegmentation/cascade_mask_rcnn">Cascade Mask R-CNN</a></li>
+          <li><a href="projects/ViTDet">ViTDet</a></li>
         </ul>
       </td>
       <td valign="top">
