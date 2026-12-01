@@ -124,6 +124,7 @@ python -m pip install -e . --no-build-isolation
           <li><a href="projects/DN-DETR">DN-DETR</a></li>
           <li><a href="projects/DINO">DINO</a></li>
           <li><a href="projects/ViTDet">ViTDet</a></li>
+          <li><a href="projects/CenterNet">CenterNet</a></li>
         </ul>
       </td>
       <td valign="top">
@@ -136,6 +137,7 @@ python -m pip install -e . --no-build-isolation
       <td valign="top">
         <ul>
           <li><a href="configs/COCO-Keypoint/keypoint_rcnn">Keypoint R-CNN</a></li>
+          <li><a href="projects/CenterNet">CenterNet</a></li>
         </ul>
       </td>
       <td valign="top">
