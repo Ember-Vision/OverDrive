@@ -17,4 +17,5 @@ from .resnet import *
 from .resnext import *
 from .shufflenet_v2 import *
 from .swin_transformer import *
+from .yolo11_cspdarknet import *
 from .yolov8_cspdarknet import *
