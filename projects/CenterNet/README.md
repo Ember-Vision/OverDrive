@@ -6,6 +6,17 @@ English | [简体中文](README_zh.md)
 
 CenterNet detects objects by predicting their bounding box centers as keypoints and regressing the size of each box.
 
+## What's New
+
+### v1.0.0
+
+Initial release of the CenterNet object detection and keypoint detection project built on OverDrive.
+
+- Implement CenterNet detection and keypoint heads with Gaussian heatmap targets, box and keypoint regression, and heatmap-based decoding.
+- Provide ResNet and DLA necks, instance-based cropping, and random lighting augmentation.
+- Include six 140-epoch COCO training configurations: ResNet-18 and DLA-34 detection, and DLA-34 keypoint detection, each with standard and DCNv2 neck convolutions.
+- Provide shared data, optimizer, learning rate, and training configurations, model zoo APIs, package setup, and a distributed training entrypoint.
+
 ## Installation
 
 First install OverDrive 1.0.0 or later, including its compiled extension, in the Python environment you will use for CenterNet. Follow the [OverDrive installation guide](../../docs/en/get_started.md#installation).
