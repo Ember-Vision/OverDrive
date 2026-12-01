@@ -122,6 +122,7 @@ python -m pip install -e . --no-build-isolation
           <li><a href="configs/COCO-Detection/dab_detr">DAB-DETR</a></li>
           <li><a href="configs/COCO-Detection/deformable_detr">Deformable DETR</a></li>
           <li><a href="projects/DN-DETR">DN-DETR</a></li>
+          <li><a href="projects/DINO">DINO</a></li>
         </ul>
       </td>
       <td valign="top">
