@@ -1,3 +1,4 @@
+import copy
 import random
 import sys
 
@@ -14,6 +15,7 @@ from .transform import CropTransform
 from .transform import HorizontalFlipTransform
 from .transform import HueTransform
 from .transform import MedianBlurTransform
+from .transform import MosaicTransform
 from .transform import NoOpTransform
 from .transform import PadTransform
 from .transform import ResizeTransform
@@ -26,6 +28,7 @@ from .transform import VerticalFlipTransform
 __all__ = [
     "AlwaysApply",
     "FixedSizeCrop",
+    "Mosaic",
     "OneOf",
     "RandomApply",
     "RandomBlur",
@@ -781,5 +784,89 @@ class OneOf(Augmentation):
         if do:
             aug = random.choice(self.augmentations)
             return aug(aug_input)
+        else:
+            return NoOpTransform()
+
+
+class Mosaic(Augmentation):
+    """
+    Combine the current image with three cached samples.
+
+    ``img_scale`` is the final output (width, height). Each image is resized
+    to fit half that width and height. The center is sampled relative to these
+    half dimensions using ``center_ratio_range``.
+
+    Every call caches a deep copy before testing ``prob``. The first three
+    calls return a no-op; later calls sample three historical entries without
+    replacement. Cache entries must use the same annotation fields. Each
+    augmentation instance (and each data loader worker) owns its own cache.
+
+    Args:
+        img_scale: Final output (width, height).
+        center_ratio_range: Sampling range relative to half the output size.
+        bbox_clip_border: Clip boxes and mark outside keypoints invisible.
+            Otherwise, discard instances whose boxes do not intersect the output.
+        pad_val: Image padding value.
+        seg_pad_val: Semantic segmentation padding value. Instance masks use 0.
+        prob: Probability of mixing after cache warmup.
+        max_cached_images: Cache capacity, including the current sample.
+        random_pop: Randomly evict a historical entry; otherwise use FIFO.
+    """
+
+    def __init__(
+        self,
+        img_scale: tuple[int, int] | list[int] = (640, 640),
+        center_ratio_range: tuple[float, float] = (0.5, 1.5),
+        bbox_clip_border: bool = True,
+        pad_val: float = 114.0,
+        seg_pad_val: int = 255,
+        prob: float = 1.0,
+        max_cached_images: int = 40,
+        random_pop: bool = True,
+    ):
+        super().__init__()
+
+        if not isinstance(img_scale, (tuple, list)):
+            raise TypeError(f"img_scale must be a tuple or list, got {type(img_scale)}.")
+
+        if prob < 0 or prob > 1.0:
+            raise ValueError(f"prob must be in [0, 1], got {prob}.")
+
+        if max_cached_images < 4:
+            raise ValueError(f"max_cached_images must be at least 4, got {max_cached_images}.")
+
+        self.img_scale = tuple(img_scale)
+        self.center_ratio_range = center_ratio_range
+        self.bbox_clip_border = bbox_clip_border
+        self.pad_val = pad_val
+        self.seg_pad_val = seg_pad_val
+        self.prob = prob
+        self.max_cached_images = max_cached_images
+        self.random_pop = random_pop
+        self.cached = []
+
+    def get_transform(self, image, boxes=None, masks=None, keypoints=None, labels=None, sem_seg=None) -> Transform:
+        self.cached.append(copy.deepcopy(dict(image=image, boxes=boxes, masks=masks, keypoints=keypoints, labels=labels, sem_seg=sem_seg)))
+        if len(self.cached) > self.max_cached_images:
+            index = np.random.randint(len(self.cached) - 1) if self.random_pop else 0
+            self.cached.pop(index)
+
+        if len(self.cached) < 4:
+            return NoOpTransform()
+
+        if self.force_apply or self._rand_range() < self.prob:
+            indexes = np.random.choice(len(self.cached) - 1, 3, replace=False)
+            mix_results = [self.cached[i] for i in indexes]
+            center_position = (int(self._rand_range(*self.center_ratio_range) * self.img_scale[0] / 2), int(self._rand_range(*self.center_ratio_range) * self.img_scale[1] / 2))
+            return MosaicTransform(
+                image.shape[:2],
+                mix_results,
+                center_position,
+                self.img_scale,
+                self.bbox_clip_border,
+                self.pad_val,
+                self.seg_pad_val,
+                boxes,
+            )
         else:
             return NoOpTransform()
