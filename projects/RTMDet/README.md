@@ -6,6 +6,17 @@ English | [简体中文](README_zh.md)
 
 RTMDet is a real-time object detector that combines large-kernel depthwise convolutions with dynamic soft-label assignment.
 
+## What's New
+
+### v1.0.0
+
+Initial release of the RTMDet object detection project built on OverDrive.
+
+- Implement CSPNeXt backbone and PAFPN neck, RTMDet detection head, and dynamic soft-label assignment.
+- Use a two-stage augmentation strategy, switching from Mosaic and MixUp to a simpler pipeline for the final 20 epochs.
+- Provide five 300-epoch COCO detection configurations for CSPNeXt-Tiny, Small, Medium, Large, and Xlarge.
+- Include shared data, optimizer, schedule, and training configurations, a model zoo API, package setup, and a distributed training entrypoint.
+
 ## Installation
 
 First install OverDrive 1.0.0 or later, including its compiled extension, in the Python environment you will use for RTMDet. Follow the [OverDrive installation guide](../../docs/en/get_started.md#installation).
