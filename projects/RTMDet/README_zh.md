@@ -6,6 +6,17 @@
 
 RTMDet 是一种实时目标检测器，结合大核深度卷积和动态软标签分配。
 
+## 最新动态
+
+### v1.0.0
+
+基于 OverDrive 的 RTMDet 目标检测项目首次发布。
+
+- 实现 CSPNeXt 骨干网络与 PAFPN Neck、RTMDet 检测头和动态软标签分配。
+- 采用两阶段数据增强策略：前期使用 Mosaic 和 MixUp，最后 20 个 epoch 切换到常规增强流水线。
+- 提供 5 个训练周期为 300 epoch 的 COCO 目标检测配置，涵盖 CSPNeXt-Tiny、Small、Medium、Large 和 Xlarge。
+- 提供共享的数据、优化器、学习率调度与训练配置，以及模型库 API、安装脚本和分布式训练入口。
+
 ## 安装
 
 先在准备用于 RTMDet 的 Python 环境中安装 OverDrive 1.0.0 或更新版本，并构建其扩展。具体步骤见 [OverDrive 安装指南](../../docs/zh/get_started.md#安装)。
