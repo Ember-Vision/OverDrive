@@ -47,7 +47,14 @@ OverDrive 要求 **PyTorch 2.6+**，请使用 **Python 3.10+** 和与 PyTorch �
 
 ## 最新动态
 
+- **v1.1.0**：新增 DN-DETR、DINO、ViTDet、CenterNet 和 RTMDet，并提供 PVTv2 和 MobileViT 骨干网络、GhostPAN neck 及 MuSGD 优化器。
+
+<details>
+<summary>历史版本</summary>
+
 - **v1.0.0**：首个版本，覆盖目标检测、实例分割、关键点检测、语义分割和全景分割，提供模块化模型、LazyConfig、知识蒸馏，以及训练、评估和推理工具。
+
+</details>
 
 详细内容见[完整更新日志](docs/zh/changelog.md)。
 

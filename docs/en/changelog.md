@@ -4,7 +4,24 @@ English | [简体中文](../zh/changelog.md)
 
 **Contents**
 
+- [v1.1.0](#v110)
 - [v1.0.0](#v100)
+
+## v1.1.0
+
+This release adds five projects with COCO configurations and training entry points.
+
+### Supported Algorithms
+
+- **Object detection**: DN-DETR, DINO, ViTDet, CenterNet, and RTMDet.
+- **Instance segmentation**: ViTDet configurations for Mask R-CNN and Cascade Mask R-CNN.
+- **Keypoint detection**: CenterNet with a DLA-34 backbone.
+
+### Model Components and Optimization
+
+- PVTv2 and MobileViT backbones.
+- GhostPAN neck for multi-scale feature fusion.
+- MuSGD optimizer.
 
 ## v1.0.0
 
