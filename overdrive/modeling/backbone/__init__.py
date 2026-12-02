@@ -11,6 +11,7 @@ from .hgnet_v2 import *
 from .mobilenet_v1 import *
 from .mobilenet_v2 import *
 from .mobilenet_v3 import *
+from .mobilevit import *
 from .mvit_v2 import *
 from .pvt_v2 import *
 from .regnet import *
