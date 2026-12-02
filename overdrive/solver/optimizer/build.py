@@ -6,7 +6,7 @@ from typing import Any
 
 import torch
 
-__all__ = ["get_default_optimizer_params"]
+__all__ = ["get_default_optimizer_params", "get_musgd_optimizer_params"]
 
 
 def get_default_optimizer_params(
@@ -115,6 +115,39 @@ def get_default_optimizer_params(
             hyperparams.update(overrides.get(module_param_name, {}))
             params.append({"params": [value], **hyperparams})
     return reduce_param_groups(params)
+
+
+def get_musgd_optimizer_params(
+    model: torch.nn.Module,
+    base_lr: float | None = None,
+    weight_decay: float | None = None,
+    weight_decay_norm: float | None = None,
+    bias_lr_factor: float | None = 1.0,
+    weight_decay_bias: float | None = None,
+    lr_factor_func: Callable | None = None,
+    overrides: dict[str, dict[str, float]] | None = None,
+) -> list[dict[str, Any]]:
+    """
+    Split default optimizer groups by Muon eligibility, preserving their hyperparameters.
+    """
+    default_groups = get_default_optimizer_params(
+        model,
+        base_lr=base_lr,
+        weight_decay=weight_decay,
+        weight_decay_norm=weight_decay_norm,
+        bias_lr_factor=bias_lr_factor,
+        weight_decay_bias=weight_decay_bias,
+        lr_factor_func=lr_factor_func,
+        overrides=overrides,
+    )
+    groups = []
+    for group in default_groups:
+        by_dimension = defaultdict(list)
+        for param in group["params"]:
+            by_dimension[param.ndim in (2, 4)].append(param)
+        for use_muon, params in by_dimension.items():
+            groups.append({**group, "params": params, "use_muon": use_muon})
+    return groups
 
 
 def _expand_param_groups(params: list[dict[str, Any]]) -> list[dict[str, Any]]:
