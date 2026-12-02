@@ -46,7 +46,14 @@ OverDrive requires **PyTorch 2.6+**. Use **Python 3.10+** and a compatible Torch
 
 ## What's New
 
+- **v1.1.0**: Added DN-DETR, DINO, ViTDet, CenterNet, and RTMDet, plus the PVTv2 and MobileViT backbones, GhostPAN neck, and MuSGD optimizer.
+
+<details>
+<summary>Previous releases</summary>
+
 - **v1.0.0**: Initial release covering object detection, instance segmentation, keypoint detection, semantic segmentation, and panoptic segmentation, with modular models, LazyConfig, knowledge distillation, and tools for training, evaluation, and inference.
+
+</details>
 
 See the [full changelog](docs/en/changelog.md) for details.
 

@@ -4,7 +4,24 @@
 
 **目录**
 
+- [v1.1.0](#v110)
 - [v1.0.0](#v100)
+
+## v1.1.0
+
+本次发布新增五个项目，均提供 COCO 配置和训练入口。
+
+### 支持的算法
+
+- **目标检测**：DN-DETR、DINO、ViTDet、CenterNet 和 RTMDet。
+- **实例分割**：基于 ViTDet 的 Mask R-CNN 和 Cascade Mask R-CNN 配置。
+- **关键点检测**：采用 DLA-34 骨干网络的 CenterNet。
+
+### 模型组件与优化器
+
+- PVTv2 和 MobileViT 骨干网络。
+- 用于多尺度特征融合的 GhostPAN neck。
+- MuSGD 优化器。
 
 ## v1.0.0
 
