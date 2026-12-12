@@ -17,6 +17,7 @@ from .mobilevit import *
 from .mvit_v2 import *
 from .pvt_v2 import *
 from .regnet import *
+from .res2net import *
 from .resnet import *
 from .resnext import *
 from .shufflenet_v2 import *
