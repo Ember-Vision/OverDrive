@@ -20,6 +20,7 @@ from .cityscapes_panoptic import register_all_cityscapes_panoptic
 from .coco import register_coco_instances
 from .coco_panoptic import register_coco_panoptic
 from .coco_panoptic import register_coco_panoptic_separated
+from .imagenet import register_imagenet
 from .lvis import get_lvis_instances_meta
 from .lvis import register_lvis_instances
 from .pascal_voc import register_pascal_voc
@@ -278,6 +279,13 @@ def register_all_ade20k(root):
         register_ade20k_sem_seg(name, image_dir, gt_dir)
 
 
+# ==== Predefined splits for ImageNet ===========
+def register_all_imagenet(root):
+    dirname = os.path.join(root, "imagenet")
+    for split in ("train", "val"):
+        register_imagenet(f"imagenet_{split}", dirname, split)
+
+
 # ==== Predefined splits for VisDrone ===========
 def register_all_visdrone(root):
     SPLITS = [
@@ -296,6 +304,7 @@ if __name__.endswith(".builtin"):
     register_all_cityscapes(_root)
     register_all_cityscapes_panoptic(_root)
     register_all_coco(_root)
+    register_all_imagenet(_root)
     register_all_lvis(_root)
     register_all_pascal_voc(_root)
     register_all_visdrone(_root)
